@@ -220,6 +220,11 @@ type MerkleProofNode struct {
 }
 
 // MerkleProof is an inclusion proof for a single leaf hash.
+//
+// Index is the position of the first matching receipt hash in the generator's
+// sorted leaf array. It is informational metadata, not a position
+// authenticated by VerifyMerkleProof or VerifyMerkleProofAgainstRoot, and
+// neither function reads it.
 type MerkleProof struct {
 	ReceiptHash string            `json:"receiptHash"`
 	Root        string            `json:"root"`
@@ -538,7 +543,9 @@ func BuildMerkleRoot(leafHashes []string) string {
 // empty or the target is not present. A lone odd node at any level is promoted
 // unchanged: it has no sibling, so it contributes no proof node at that level.
 // A single-leaf tree therefore yields an empty proof whose root is the
-// domain-separated leaf hash.
+// domain-separated leaf hash. The returned Index is the first matching position
+// in the sorted leaf array (duplicates are preserved, so a repeated hash
+// reports its first sorted position) and is informational only.
 func GenerateMerkleProof(leafHashes []string, targetHash string) *MerkleProof {
 	if len(leafHashes) == 0 {
 		return nil
@@ -594,6 +601,11 @@ func GenerateMerkleProof(leafHashes []string, targetHash string) *MerkleProof {
 // sha256(0x01 || acc || sibling). The embedded root is claimed by the proof
 // itself; callers holding an independently trusted root should use
 // VerifyMerkleProofAgainstRoot.
+//
+// It recomputes the membership path and compares it with proof.Root. It does
+// not authenticate the reported leaf Index or establish that the embedded root
+// is trusted. Callers requiring membership in a committed tree must
+// independently establish the expected root.
 func VerifyMerkleProof(proof MerkleProof) bool {
 	return VerifyMerkleProofAgainstRoot(proof, proof.Root)
 }
@@ -603,6 +615,9 @@ func VerifyMerkleProof(proof MerkleProof) bool {
 // root field. An empty proof path recomputes to sha256(0x00 || leaf), so it is
 // accepted only for the single-leaf tree whose committed root IS that value;
 // against any multi-leaf root an empty proof is rejected.
+//
+// It checks membership against the caller's trusted root. It does not
+// authenticate proof.Index, which is informational and never read here.
 func VerifyMerkleProofAgainstRoot(proof MerkleProof, trustedRoot string) bool {
 	hash := hashLeafNode(proof.ReceiptHash)
 	for _, node := range proof.Proof {
