@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+Dependency update. The module now requires Go 1.25 or later (previously Go 1.22).
+
+- golang.org/x/text v0.21.0 to v0.41.0, which covers two advisories.
+  - GO-2026-5970 (CVE-2026-56852). Unicode normalization in x/text before
+    v0.39.0 can loop forever on invalid UTF-8. ComputeActionRef,
+    ComputeActionRefScopes and CanonicalizeScopes pass caller-supplied scopes
+    to norm.NFC.String, which the advisory lists as affected. The input from
+    the upstream fix's own test loops in norm.Iter on v0.21.0 and returns
+    through norm.NFC.String, and no input tried here made the SDK's functions
+    loop. The update follows the function the advisory names, not a trigger
+    shown through the SDK. A new test checks that invalid UTF-8 scopes return
+    from all three functions within a deadline. It passes on both versions, so
+    it guards termination and does not reproduce the advisory.
+  - GO-2026-6629. A panic on crafted input in x/text/secure/precis, a package
+    this module does not import, fixed in v0.41.0.
+- x/text v0.41.0 declares go 1.25.0, so this module's go directive moves from
+  1.22 to 1.25.0. Building with Go 1.22 to 1.24 is no longer supported.
+- All tested action_ref vectors produce identical values before and after the
+  update. These are the four vectors in actionref/testdata and the four in the
+  TypeScript SDK's tests/fixtures/actionref-canonical-vectors.json, which are
+  different sets. x/text v0.21.0 and v0.41.0 both carry Unicode 15.0.0
+  normalization tables.
+
 ## v0.7.0 (2026-09-04)
 
 Security release. The full cross-SDK account, including the affected version
