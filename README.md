@@ -15,6 +15,9 @@ sort) with cross-implementation vectors against the TS reference.
 go get github.com/aeoess/agent-passport-go@v0.7.0
 ```
 
+Requires Go 1.25 or later. The minimum rose from Go 1.22 when golang.org/x/text
+moved to v0.41.0, which declares go 1.25.0.
+
 
 ## Capabilities
 
