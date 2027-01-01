@@ -9,6 +9,7 @@ package delegation
 
 import (
 	"testing"
+	"time"
 
 	"github.com/aeoess/agent-passport-go/types"
 	"github.com/aeoess/agent-passport-go/verify"
@@ -53,8 +54,13 @@ func TestSubDelegateMaterializesInheritedSpendLimit(t *testing.T) {
 	if *mid.SpendLimit != 100 {
 		t.Errorf("child spendLimit = %v, want the inherited 100", *mid.SpendLimit)
 	}
-	if !VerifyDelegation(mid) {
-		t.Error("materialized child does not verify against its own signature")
+	// Checked at the fixture's own time. At the wall clock this test began to fail when rootExp passed.
+	at, err := time.Parse(time.RFC3339, mintNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyDelegationAt(mid, at); err != nil {
+		t.Errorf("materialized child does not verify at mint time: %v", err)
 	}
 	// The grandchild attempt that the laundering vector needs must be refused
 	// at mint, because the middle hop now carries the inherited ceiling.
