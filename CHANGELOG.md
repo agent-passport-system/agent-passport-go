@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.8.0 (2027-01-01)
 
 Dependency update. The module now requires Go 1.25 or later (previously Go 1.22).
+No exported function or type changes.
 
 - golang.org/x/text v0.21.0 to v0.41.0, which covers two advisories.
   - GO-2026-5970 (CVE-2026-56852). Unicode normalization in x/text before
@@ -24,6 +25,12 @@ Dependency update. The module now requires Go 1.25 or later (previously Go 1.22)
   TypeScript SDK's tests/fixtures/actionref-canonical-vectors.json, which are
   different sets. x/text v0.21.0 and v0.41.0 both carry Unicode 15.0.0
   normalization tables.
+- filippo.io/edwards25519 v1.1.0 to v1.1.1 (GO-2026-4503).
+- The comments on MerkleProof now say that Index is informational and that neither
+  verifier reads it. New tests pin that behavior.
+- One delegation test compared a fixture that expired on 2026-12-31 with the
+  current date, so it began to fail on that day. It now checks the fixture at its
+  own time. The library was right to refuse the expired delegation.
 
 ## v0.7.0 (2026-09-04)
 
